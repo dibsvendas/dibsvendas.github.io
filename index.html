@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dibs Vendas 2.0</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#16a34a" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- TOPO -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-badge">DV</div>
+      <div>
+        <h1>Dibs vendas</h1>
+        <span id="todayDateLabel" class="sub-date"></span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="professorBtn" class="professor-card" title="Abrir Quiz de Vendas">
+        <span id="professorEmoji" class="prof-avatar">👨‍🏫</span>
+        <span class="prof-label">Quiz</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ABA 1: VENDAS -->
+    <section id="tab-vendas" class="tab-content active">
+      <div class="card gospel-card">
+        <div class="card-tag">📖 Evangelho do dia</div>
+        <p id="gospelText"></p>
+      </div>
+
+      <div class="action-row">
+        <button id="openSaleModalBtn" class="btn btn-green">+ Adicionar venda</button>
+        <button id="openGoalsModalBtn" class="btn btn-outline">Definir metas</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-label">Total de Hoje</div>
+          <div id="todayTotal" class="big-value">R$ 0,00</div>
+          <div class="progress-wrap">
+            <div id="dailyProgressBar" class="progress-bar"></div>
+          </div>
+          <small id="dailyGoalText" class="muted">Meta: R$ 0,00</small>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Total do Mês (26 a 25)</div>
+          <div id="cycleTotal" class="big-value">R$ 0,00</div>
+          <div class="progress-wrap">
+            <div id="monthlyProgressBar" class="progress-bar"></div>
+          </div>
+          <small id="monthlyGoalText" class="muted">Meta: R$ 0,00</small>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Vendas da semana (Seg a Dom)</h3>
+        <canvas id="weeklyChart" height="180"></canvas>
+      </div>
+    </section>
+
+    <!-- ABA 2: HISTÓRICO -->
+    <section id="tab-historico" class="tab-content">
+      <div class="card row-between">
+        <div>
+          <strong id="calendarMonthTitle">Mês</strong>
+          <div class="muted small">Toque em um dia para ver/editar</div>
+        </div>
+        <div class="row-gap">
+          <button id="prevCalMonth" class="btn btn-sm btn-outline">◀</button>
+          <button id="nextCalMonth" class="btn btn-sm btn-outline">▶</button>
+          <button id="exportCsvBtn" class="btn btn-sm btn-green">Exportar CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="calendar-weekdays">
+          <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+      </div>
+
+      <div class="card">
+        <h3 id="selectedDayTitle">Lançamentos do dia</h3>
+        <div id="daySalesList" class="sales-list"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: GRÁFICOS -->
+    <section id="tab-graficos" class="tab-content">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-label">Média por dia no mês</div>
+          <div id="avgDayMonth" class="big-value">R$ 0,00</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Melhor dia do mês</div>
+          <div id="bestDayMonth" class="big-value">R$ 0,00</div>
+          <small id="bestDayDate" class="muted">—</small>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Semana atual x anterior</h3>
+        <canvas id="weekCompareChart" height="170"></canvas>
+      </div>
+
+      <div class="card">
+        <h3>Mês atual x anterior (Ciclo 26 a 25)</h3>
+        <canvas id="monthCompareChart" height="170"></canvas>
+      </div>
+    </section>
+
+    <!-- ABA 4: RESUMO -->
+    <section id="tab-resumo" class="tab-content">
+      <div class="card row-between">
+        <button id="prevCycleBtn" class="btn btn-sm btn-outline">◀ Anterior</button>
+        <div class="center">
+          <strong id="cycleLabel">Período</strong>
+          <div class="muted small">Apuração dia 26 a 25</div>
+        </div>
+        <button id="nextCycleBtn" class="btn btn-sm btn-outline">Próximo ▶</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-label">Total Vendido</div>
+          <div id="summarySold" class="big-value">R$ 0,00</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Comissão (5%)</div>
+          <div id="summaryCommission" class="big-value green-text">R$ 0,00</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Quanto você vai receber</h3>
+        <div class="form-grid">
+          <label>
+            Vales / Adiantamentos (R$)
+            <input type="number" step="0.01" id="inputAdvances" placeholder="0.00" />
+          </label>
+          <label>
+            Vale-Transporte (R$)
+            <input type="number" step="0.01" id="inputVT" value="159.12" />
+          </label>
+        </div>
+
+        <div class="breakdown">
+          <div class="row-between"><span>Comissão Bruta (5%)</span><strong id="calcGross">R$ 0,00</strong></div>
+          <div class="row-between"><span>(-) INSS estimado (9%)</span><span id="calcInss" class="red-text">R$ 0,00</span></div>
+          <div class="row-between"><span>(-) IRRF estimado</span><span id="calcIrrf" class="red-text">R$ 0,00</span></div>
+          <div class="row-between"><span>(-) Vale-Transporte</span><span id="calcVt" class="red-text">R$ 0,00</span></div>
+          <div class="row-between"><span>(-) Vales / Adiantamentos</span><span id="calcAdv" class="red-text">R$ 0,00</span></div>
+          <hr />
+          <div class="row-between total-net"><span>Líquido estimado</span><strong id="calcNet">R$ 0,00</strong></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-label">Média diária (período)</div>
+          <div id="summaryAvg" class="big-value">R$ 0,00</div>
+        </div>
+        <div class="card">
+          <div class="card-label">Melhor dia (período)</div>
+          <div id="summaryBest" class="big-value">R$ 0,00</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Vendas por dia no período</h3>
+        <canvas id="cycleDailyChart" height="170"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <!-- NAVEGAÇÃO INFERIOR -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="vendas">💰<span>Vendas</span></button>
+    <button class="nav-btn" data-tab="historico">📅<span>Histórico</span></button>
+    <button class="nav-btn" data-tab="graficos">📊<span>Gráficos</span></button>
+    <button class="nav-btn" data-tab="resumo">🧾<span>Resumo</span></button>
+  </nav>
+
+  <!-- MODAL NOVA / EDITAR VENDA -->
+  <div id="saleModal" class="modal hidden">
+    <div class="modal-box">
+      <h3 id="saleModalTitle">Adicionar venda</h3>
+      <form id="saleForm">
+        <input type="hidden" id="saleId" />
+        <label>Valor (R$)
+          <input type="number" step="0.01" id="saleAmount" required placeholder="Ex: 350.00" />
+        </label>
+        <label>Data
+          <input type="date" id="saleDate" required />
+        </label>
+        <label>Descrição
+          <input type="text" id="saleDesc" placeholder="Ex: Tênis + 2 meias" />
+        </label>
+        <div class="row-end">
+          <button type="button" id="closeSaleModal" class="btn btn-outline">Cancelar</button>
+          <button type="submit" class="btn btn-green">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL METAS -->
+  <div id="goalsModal" class="modal hidden">
+    <div class="modal-box">
+      <h3>Definir metas</h3>
+      <form id="goalsForm">
+        <label>Meta Diária (R$)
+          <input type="number" step="0.01" id="dailyGoalInput" required />
+        </label>
+        <label>Meta Mensal - Ciclo 26 a 25 (R$)
+          <input type="number" step="0.01" id="monthlyGoalInput" required />
+        </label>
+        <div class="row-end">
+          <button type="button" id="closeGoalsModal" class="btn btn-outline">Cancelar</button>
+          <button type="submit" class="btn btn-green">Salvar metas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL QUIZ PROFESSOR -->
+  <div id="quizModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3>Quiz do Professor 👨‍🏫</h3>
+        <button id="closeQuizModal" class="btn btn-sm btn-outline">Fechar</button>
+      </div>
+      <div id="quizStatus" class="muted small"></div>
+      <p id="quizQuestion" class="quiz-q"></p>
+      <div id="quizOptions" class="quiz-opts"></div>
+      <div id="quizFeedback" class="quiz-feedback"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
