@@ -233,17 +233,43 @@
     </div>
   </div>
 
-  <!-- MODAL QUIZ PROFESSOR -->
+  <!-- MODAL QUIZ PROFESSOR (COM MODO IA) -->
   <div id="quizModal" class="modal hidden">
     <div class="modal-box">
       <div class="row-between">
         <h3>Quiz do Professor 👨‍🏫</h3>
-        <button id="closeQuizModal" class="btn btn-sm btn-outline">Fechar</button>
+        <div class="row-gap">
+          <button id="toggleAiConfigBtn" class="btn btn-sm btn-outline" title="Configurar Chave IA">🔑 IA</button>
+          <button id="closeQuizModal" class="btn btn-sm btn-outline">Fechar</button>
+        </div>
       </div>
+
+      <!-- Seletor de Modo -->
+      <div class="quiz-mode-bar">
+        <button id="modeLocalBtn" class="mode-pill active">📚 Offline (20)</button>
+        <button id="modeAiBtn" class="mode-pill">✨ Modo IA</button>
+      </div>
+
+      <!-- Painel Chave API (Salva apenas neste celular) -->
+      <div id="aiConfigBox" class="ai-config-box hidden">
+        <label class="small">Chave API Gemini (salva só neste aparelho)
+          <input type="password" id="geminiKeyInput" placeholder="Cole sua chave AIza..." />
+        </label>
+        <div class="row-between">
+          <span id="aiKeyStatus" class="small muted">Nenhuma chave salva</span>
+          <div class="row-gap">
+            <button type="button" id="clearAiKeyBtn" class="btn btn-sm btn-outline">Limpar</button>
+            <button type="button" id="saveAiKeyBtn" class="btn btn-sm btn-green">Salvar</button>
+          </div>
+        </div>
+      </div>
+
       <div id="quizStatus" class="muted small"></div>
+      <div id="quizBadge" class="quiz-badge"></div>
       <p id="quizQuestion" class="quiz-q"></p>
       <div id="quizOptions" class="quiz-opts"></div>
       <div id="quizFeedback" class="quiz-feedback"></div>
+      <div id="quizTip" class="quiz-tip hidden"></div>
     </div>
   </div>
 
