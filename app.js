@@ -1,5 +1,7 @@
 // ===== ESTADO E STORAGE =====
 const STORAGE_KEY = 'dibs_vendas_v2';
+const AI_KEY_STORAGE = 'dibs_gemini_api_key';
+
 const defaultData = {
   sales: [],
   goals: { daily: 800, monthly: 22000 },
@@ -370,63 +372,22 @@ function renderResumo() {
   });
 }
 
-// ===== QUIZ DO PROFESSOR =====
+// ===== QUIZ DO PROFESSOR (20 PERGUNTAS + MODO IA COM FALLBACK) =====
 const questionBank = [
-  { q: "Qual a melhor abordagem inicial ao cliente que entra na loja de calçados?", opts: ["Quanto quer gastar?", "Boas-vindas com sorriso e pergunta aberta", "Ficar em silêncio no balcão"], ans: 1 },
-  { q: "Ao mostrar um tênis de corrida, o que gera mais valor?", opts: ["Falar só o preço", "Destacar amortecimento, pisada e conforto", "Dizer que está encalhado"], ans: 1 },
-  { q: "Qual o prazo legal de garantia para produtos duráveis (calçados/roupas) no CDC?", opts: ["7 dias", "30 dias", "90 dias"], ans: 2 },
-  { q: "O que é venda adicional (cross-selling) na loja?", opts: ["Oferecer meias ou palmilha junto com o tênis", "Dar desconto sem pedir", "Trocar produto com defeito"], ans: 0 },
-  { q: "Na vitrine, onde devem ficar os lançamentos de maior destaque?", opts: ["No chão", "Na altura dos olhos", "Atrás do caixa"], ans: 1 }
-];
-
-let quizErrors = 0, quizCount = 0;
-document.getElementById('professorBtn').onclick = () => {
-  quizErrors = 0; quizCount = 0;
-  document.getElementById('quizModal').classList.remove('hidden');
-  nextQuestion();
-};
-document.getElementById('closeQuizModal').onclick = () => document.getElementById('quizModal').classList.add('hidden');
-
-function nextQuestion() {
-  if (quizErrors >= 5) {
-    document.getElementById('quizQuestion').textContent = "😢 Não foi dessa vez! Você atingiu 5 erros.";
-    document.getElementById('quizOptions').innerHTML = '';
-    return;
-  }
-  if (quizCount >= 20) {
-    document.getElementById('quizQuestion').textContent = "🎉 Parabéns! Você concluiu as 20 perguntas!";
-    document.getElementById('quizOptions').innerHTML = '';
-    return;
-  }
-  const item = questionBank[Math.floor(Math.random() * questionBank.length)];
-  document.getElementById('quizStatus').textContent = `Pergunta ${quizCount + 1}/20 • Erros: ${quizErrors}/5`;
-  document.getElementById('quizQuestion').textContent = item.q;
-  document.getElementById('quizFeedback').textContent = '';
-
-  const optsDiv = document.getElementById('quizOptions');
-  optsDiv.innerHTML = '';
-  item.opts.forEach((opt, i) => {
-    const b = document.createElement('button');
-    b.className = 'quiz-opt-btn';
-    b.textContent = opt;
-    b.onclick = () => {
-      quizCount++;
-      if (i === item.ans) {
-        document.getElementById('quizFeedback').textContent = '👏🎆 Acertou!';
-      } else {
-        quizErrors++;
-        document.getElementById('quizFeedback').textContent = '❌ Resposta incorreta!';
-      }
-      setTimeout(nextQuestion, 800);
-    };
-    optsDiv.appendChild(b);
-  });
-}
-
-function renderAll() {
-  renderVendas();
-  renderHistorico();
-  renderGraficos();
-  renderResumo();
-}
-renderAll();
+  { q: "Qual a melhor abordagem inicial ao cliente que entra na loja de calçados?", opts: ["Quanto quer gastar?", "Boas-vindas com sorriso e pergunta aberta", "Ficar em silêncio no balcão"], ans: 1, tip: "Uma recepção acolhedora com pergunta aberta quebra a resistência inicial e abre espaço para descobrir o que o cliente busca." },
+  { q: "Ao mostrar um tênis de corrida, o que gera mais valor?", opts: ["Falar só o preço", "Destacar amortecimento, pisada e conforto", "Dizer que está encalhado"], ans: 1, tip: "Quando o cliente entende o benefício técnico no uso real, o preço deixa de ser o único critério de decisão." },
+  { q: "Qual o prazo legal de garantia para produtos duráveis (calçados/roupas) no CDC?", opts: ["7 dias", "30 dias", "90 dias"], ans: 2, tip: "Pelo Código de Defesa do Consumidor (art. 26), bens duráveis como calçados têm 90 dias de garantia legal." },
+  { q: "O que é venda adicional (cross-selling) na loja?", opts: ["Oferecer meias ou palmilha junto com o tênis", "Dar desconto sem pedir", "Trocar produto com defeito"], ans: 0, tip: "Itens complementares aumentam o ticket médio e melhoram a experiência do cliente com o calçado novo." },
+  { q: "Na vitrine, onde devem ficar os lançamentos de maior destaque?", opts: ["No chão", "Na altura dos olhos", "Atrás do caixa"], ans: 1, tip: "A zona na altura dos olhos atrai primeiro o olhar de quem passa na frente da loja." },
+  { q: "O cliente diz: 'Está caro'. Qual a postura mais profissional?", opts: ["Discutir ou baixar o preço na hora", "Valorizar benefício, durabilidade ou parcelamento", "Virar as costas e sair"], ans: 1, tip: "Antes de falar em desconto, reforce o custo-benefício, o conforto e as condições de pagamento." },
+  { q: "Ao entregar o calçado para o cliente experimentar, o que é essencial?", opts: ["Deixar o cadarço embolado", "Trazer a numeração certa e o pé direito/esquerdo", "Entregar só um pé primeiro"], ans: 1, tip: "Entregar o par pronto para calçar agiliza a prova e aumenta a chance de fechamento." },
+  { q: "Qual pergunta ajuda a descobrir o calçado ideal para o dia a dia?", opts: ["Você trabalha em pé ou caminha muito?", "Você tem dinheiro hoje?", "Por que não comprou ontem?"], ans: 0, tip: "Entender a rotina do cliente permite indicar o solado e o amortecimento mais adequados." },
+  { q: "O que significa 'up-selling' no atendimento?", opts: ["Sugerir uma opção superior com mais conforto ou durabilidade", "Vender produto vencido", "Cobrar taxa extra escondida"], ans: 0, tip: "No up-selling você mostra um modelo de categoria acima explicando os ganhos reais para o cliente." },
+  { q: "Como conferir se o tamanho do calçado ficou bom no pé?", opts: ["Olhar só por cima", "Pedir para andar na loja e checar folga na ponta", "Apenas perguntar se cabe"], ans: 1, tip: "Caminhar pela loja revela se há atrito no calcanhar ou aperto nos dedos durante o movimento." },
+  { q: "Quando o cliente está indeciso entre duas cores, o que fazer?", opts: ["Apressar a decisão", "Reforçar qual combina mais com o uso dele", "Dizer que tanto faz"], ans: 1, tip: "Ajudar o cliente a visualizar o uso no dia a dia reduz a dúvida e acelera a escolha." },
+  { q: "Qual atitude ajuda a manter a loja pronta para vender o dia todo?", opts: ["Deixar caixas espalhadas no corredor", "Repor numeração e organizar gôndolas/vitrine", "Esperar fechar para arrumar tudo"], ans: 1, tip: "Salão organizado evita perda de vendas por demora na busca de grade ou visual bagunçado." },
+  { q: "Se o cliente pede um número que acabou no estoque, qual a boa prática?", opts: ["Dizer 'não tem' de forma seca", "Oferecer alternativa parecida ou verificar outra grade", "Mandar procurar em outra loja"], ans: 1, tip: "Nunca encerre o atendimento com um 'não' seco; sempre apresente uma opção equivalente." },
+  { q: "Ao falar com o cliente, o que transmite mais confiança?", opts: ["Conhecer o produto e ouvir com atenção", "Falar rápido sem olhar", "Usar gírias excessivas e celular na mão"], ans: 0, tip: "Escuta ativa e domínio sobre materiais e numeração geram autoridade imediata no balcão." },
+  { q: "Qual é uma boa forma de fechar a venda ao final do atendimento?", opts: ["Posso separar este para o caixa ou levar mais algum par?", "Você vai querer mesmo?", "Deixa pra lá se não quiser"], ans: 0, tip: "O fechamento assumido conduz naturalmente para o caixa e ainda abre porta para um segundo par." },
+  { q: "Por que é importante orientar sobre limpeza e conservação do calçado?", opts: ["Para aumentar a vida útil e a satisfação do cliente", "Para cobrar mais caro depois", "Não faz diferença"], ans: 0, tip: "Cuidados simples evitam trocas desnecessárias por mau uso e fidelizam o cliente." },
+  { q: "Quando o cliente chega c
